@@ -1,13 +1,16 @@
 import { z } from 'zod';
 import { isUuid } from '../common/validation/uuid.js';
+import {
+  DEFAULT_LIMIT,
+  MAX_LIMIT,
+  SORT_PARAMS,
+  TICKET_PRIORITIES,
+  TICKET_STATUSES,
+  type SortParam,
+  type TicketPriority,
+  type TicketStatus,
+} from '@helio/shared';
 
-const TICKET_STATUSES = ['open', 'pending', 'solved', 'closed'] as const;
-const TICKET_PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
-
-// type ticket status
-export type TicketStatus = (typeof TICKET_STATUSES)[number];
-// type ticket priority
-export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 // type to sort them
 export type SortKey = 'createdAt_desc' | 'createdAt_asc' | 'updatedAt_desc';
 // assigne filter
@@ -31,15 +34,11 @@ export interface QueryError {
 export type ParseResult =
   { ok: true; value: ListTicketsQuery } | { ok: false; error: QueryError };
 
-export const DEFAULT_LIMIT = 25;
-export const MAX_LIMIT = 100;
 const MAX_CURSOR_LENGTH = 512;
 const MAX_ECHOED_FIELD_LENGTH = 64;
 const DEFAULT_STATUSES: readonly TicketStatus[] = ['open', 'pending'];
 const DEFAULT_SORT: SortKey = 'createdAt_desc';
 
-const SORT_PARAMS = ['-createdAt', 'createdAt', '-updatedAt'] as const;
-type SortParam = (typeof SORT_PARAMS)[number];
 const SORT_KEY_BY_PARAM: Record<SortParam, SortKey> = {
   '-createdAt': 'createdAt_desc',
   createdAt: 'createdAt_asc',

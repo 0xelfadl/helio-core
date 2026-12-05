@@ -30,7 +30,7 @@ const BASE_CONTEXT: CursorContext = {
   sort: 'createdAt_desc',
   filters: {
     statuses: ['open', 'pending'],
-    priorities: ['low', 'medium'],
+    priorities: ['low', 'normal'],
     assignee: {
       kind: 'user',
       userId: USER_A,

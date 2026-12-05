@@ -1,8 +1,4 @@
-export interface PageInfo {
-  nextCursor: string | null;
-  hasNextPage: boolean;
-}
-
+import { PageInfo } from '@helio/shared';
 export interface Page<T> {
   items: T[];
   pageInfo: PageInfo;
