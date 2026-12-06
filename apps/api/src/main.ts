@@ -2,9 +2,14 @@ import { NestFactory } from '@nestjs/core';
 import { Request, Response } from 'express';
 import { ApiErrorBody } from '@helio/shared';
 import { AppModule } from './app.module.js';
+import { ConsoleLogger } from '@nestjs/common';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule , {
+    logger: new ConsoleLogger({
+      json: true,
+    }),
+  });
   app.enableShutdownHooks();
   app.setGlobalPrefix('api/v1', { exclude: ['health/live', 'health/ready'] });
   await app.init();
