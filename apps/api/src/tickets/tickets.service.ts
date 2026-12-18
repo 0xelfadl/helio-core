@@ -2,10 +2,18 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { ListTicketsResponse, TicketListItem } from '@helio/shared';
 import type { AuthPrincipal } from '../auth/auth.types.js';
 import { buildPage } from '../common/pagination/build-page.js';
-import type { AssigneeFilter, ListTicketsQuery, SortKey } from './list-tickets.query.js';
+import type {
+  AssigneeFilter,
+  ListTicketsQuery,
+  SortKey,
+} from './list-tickets.query.js';
 import { TicketCursorCodec } from './ticket-cursor.codec.js';
 import type { CursorContext } from './ticket-cursor.js';
-import { AssigneeCondition, TicketListRow, TicketsRepository } from './tickets.repository.js';
+import {
+  AssigneeCondition,
+  TicketListRow,
+  TicketsRepository,
+} from './tickets.repository.js';
 
 export function resolveAssignee(
   filter: AssigneeFilter | null,
@@ -21,7 +29,9 @@ export function resolveAssignee(
       return { kind: 'user', userId: filter.userId };
     default: {
       const unhandled: never = filter;
-      throw new Error(`Unhandled assignee filter: ${JSON.stringify(unhandled)}`);
+      throw new Error(
+        `Unhandled assignee filter: ${JSON.stringify(unhandled)}`,
+      );
     }
   }
 }
@@ -64,15 +74,24 @@ export class TicketsService {
     private readonly cursors: TicketCursorCodec,
   ) {}
 
-  async list(principal: AuthPrincipal, query: ListTicketsQuery): Promise<ListTicketsResponse> {
+  async list(
+    principal: AuthPrincipal,
+    query: ListTicketsQuery,
+  ): Promise<ListTicketsResponse> {
     const startedAt = performance.now();
 
     const context: CursorContext = {
       orgId: principal.orgId,
       sort: query.sort,
-      filters: { statuses: query.statuses, priorities: query.priorities, assignee: query.assignee },
+      filters: {
+        statuses: query.statuses,
+        priorities: query.priorities,
+        assignee: query.assignee,
+      },
     };
-    const after = query.cursor ? this.cursors.decode(query.cursor, context) : null;
+    const after = query.cursor
+      ? this.cursors.decode(query.cursor, context)
+      : null;
 
     const rows = await this.repository.list(principal.orgId, {
       statuses: query.statuses,
@@ -84,7 +103,10 @@ export class TicketsService {
     });
 
     const page = buildPage(rows, query.limit, (row) =>
-      this.cursors.encoded({ sortValue: sortValueOf(row, query.sort), id: row.id }, context),
+      this.cursors.encoded(
+        { sortValue: sortValueOf(row, query.sort), id: row.id },
+        context,
+      ),
     );
 
     this.logger.log({
